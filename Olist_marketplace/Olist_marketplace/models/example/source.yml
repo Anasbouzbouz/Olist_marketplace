@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: Olist_marketplace_raw
+    schema: raw
+    tables:
+      - name: order_items
