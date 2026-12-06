@@ -1,6 +1,13 @@
 version: 2
+
 sources:
   - name: Olist_marketplace_raw
     schema: raw
     tables:
+      - name: customers
       - name: order_items
+      - name: order_reviews
+      - name: orders
+      - name: product_category_name_translation
+      - name: products
+      - name: sellers
