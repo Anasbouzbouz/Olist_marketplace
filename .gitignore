@@ -1,0 +1,11 @@
+.venv/
+venv/
+logs/
+target/
+dbt_packages/
+profiles.yml
+.env
+__pycache__/
+*.pyc
+*.7z
+*.pbix

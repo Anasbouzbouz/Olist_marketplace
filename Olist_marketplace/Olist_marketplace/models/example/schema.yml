@@ -2,50 +2,317 @@
 version: 2
 
 models:
-  - name: dim_client
+  - name: stg_customers
+    description: "Identifiants et localisation des clients issus de la source Olist."
     columns:
-      - name: customer_key
-        data_tests:
-          - unique
-          - not_null
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+      - name: customer_unique_id
+        description: "Identifiant du client commun à ses différentes commandes."
+      - name: customer_city
+        description: "Ville du client."
+      - name: customer_state
+        description: "État brésilien du client."
 
-  - name: dim_produit
-    columns:
-      - name: product_key
-        data_tests:
-          - unique
-          - not_null
-
-  - name: dim_vendeur
-    columns:
-      - name: seller_key
-        data_tests:
-          - unique
-          - not_null
-
-  - name: dim_order
-    columns:
-      - name: order_key
-        data_tests:
-          - unique
-          - not_null
-
-  - name: dim_date
-    columns:
-      - name: date_key
-        data_tests:
-          - unique
-          - not_null
-
-  - name: fact_vente
+  - name: stg_orders
+    description: "Commandes Olist avec leurs statuts et leurs dates converties en horodatages."
     columns:
       - name: order_id
+        description: "Identifiant de la commande."
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+      - name: order_status
+        description: "Statut de la commande."
+      - name: order_purchase_timestamp
+        description: "Date et heure de l’achat."
+      - name: order_approved_at
+        description: "Date et heure de validation de la commande."
+      - name: order_delivered_carrier_date
+        description: "Date et heure de remise au transporteur."
+      - name: order_delivered_customer_date
+        description: "Date et heure de livraison au client."
+      - name: order_estimated_delivery_date
+        description: "Date et heure de livraison estimées."
+
+  - name: stg_order_items
+    description: "Articles commandés avec les prix et frais de transport convertis en valeurs numériques."
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande."
+      - name: order_item_id
+        description: "Numéro de l’article dans la commande."
+      - name: product_id
+        description: "Identifiant du produit."
+      - name: seller_id
+        description: "Identifiant du vendeur."
+      - name: price
+        description: "Prix de l’article hors frais de transport."
+      - name: freight_value
+        description: "Frais de transport associés à l’article."
+
+  - name: stg_order_reviews
+    description: "Avis clients avec la note et les horodatages de l’enquête et de la réponse."
+    columns:
+      - name: review_id
+        description: "Identifiant de l’avis dans la source Olist."
+      - name: order_id
+        description: "Identifiant de la commande."
+      - name: review_score
+        description: "Note donnée par le client."
+      - name: review_creation_date
+        description: "Date et heure de création de l’enquête de satisfaction."
+      - name: review_answer_timestamp
+        description: "Date et heure de la réponse du client."
+
+  - name: stg_products
+    description: "Catégories, poids et dimensions des produits issus de la source Olist."
+    columns:
+      - name: product_id
+        description: "Identifiant du produit."
+      - name: product_category_name
+        description: "Nom de la catégorie du produit en portugais."
+      - name: product_weight_g
+        description: "Poids du produit en grammes."
+      - name: product_length_cm
+        description: "Longueur du produit en centimètres."
+      - name: product_height_cm
+        description: "Hauteur du produit en centimètres."
+      - name: product_width_cm
+        description: "Largeur du produit en centimètres."
+
+  - name: stg_product_category_translation
+    description: "Correspondance entre les noms portugais et anglais des catégories de produits."
+    columns:
+      - name: product_category_name
+        description: "Nom de la catégorie du produit en portugais."
+      - name: product_category_name_english
+        description: "Nom de la catégorie du produit en anglais."
+
+  - name: stg_sellers
+    description: "Identifiants et localisation des vendeurs issus de la source Olist."
+    columns:
+      - name: seller_id
+        description: "Identifiant du vendeur."
+      - name: seller_city
+        description: "Ville du vendeur."
+      - name: seller_state
+        description: "État brésilien du vendeur."
+
+  - name: int_order_items_enriched
+    description: "Articles commandés enrichis avec les informations de commande, de client, de produit et de vendeur."
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande."
+      - name: order_item_id
+        description: "Numéro de l’article dans la commande."
+      - name: product_id
+        description: "Identifiant du produit."
+      - name: seller_id
+        description: "Identifiant du vendeur."
+      - name: price
+        description: "Prix de l’article hors frais de transport."
+      - name: freight_value
+        description: "Frais de transport associés à l’article."
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+      - name: order_status
+        description: "Statut de la commande."
+      - name: order_purchase_timestamp
+        description: "Date et heure de l’achat."
+      - name: customer_unique_id
+        description: "Identifiant du client commun à ses différentes commandes."
+      - name: customer_city
+        description: "Ville du client."
+      - name: customer_state
+        description: "État brésilien du client."
+      - name: product_category_name
+        description: "Nom de la catégorie du produit en portugais."
+      - name: product_category_name_english
+        description: "Nom de la catégorie en anglais, ou Unknown si la traduction manque."
+      - name: product_weight_g
+        description: "Poids du produit en grammes."
+      - name: product_length_cm
+        description: "Longueur du produit en centimètres."
+      - name: product_height_cm
+        description: "Hauteur du produit en centimètres."
+      - name: product_width_cm
+        description: "Largeur du produit en centimètres."
+      - name: seller_city
+        description: "Ville du vendeur."
+      - name: seller_state
+        description: "État brésilien du vendeur."
+
+  - name: int_orders_delivery
+    description: "Commandes enrichies avec la localisation du client et les indicateurs de livraison."
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande."
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+      - name: customer_unique_id
+        description: "Identifiant du client commun à ses différentes commandes."
+      - name: customer_city
+        description: "Ville du client."
+      - name: customer_state
+        description: "État brésilien du client."
+      - name: order_status
+        description: "Statut de la commande."
+      - name: order_purchase_timestamp
+        description: "Date et heure de l’achat."
+      - name: order_approved_at
+        description: "Date et heure de validation de la commande."
+      - name: order_delivered_carrier_date
+        description: "Date et heure de remise au transporteur."
+      - name: order_delivered_customer_date
+        description: "Date et heure de livraison au client."
+      - name: order_estimated_delivery_date
+        description: "Date et heure de livraison estimées."
+      - name: delivery_days
+        description: "Durée entre l’achat et la livraison réelle, en jours."
+      - name: delay_days
+        description: "Écart en jours entre la livraison réelle et la livraison estimée. Un écart positif indique un retard."
+      - name: is_on_time
+        description: "Indicateur valant 1 à temps, 0 en retard ou NULL si une date de livraison manque."
+
+  - name: int_order_reviews_enriched
+    description: "Avis enrichis avec les informations de commande et de client."
+    columns:
+      - name: review_id
+        description: "Identifiant de l’avis dans la source Olist."
+      - name: order_id
+        description: "Identifiant de la commande."
+      - name: review_score
+        description: "Note donnée par le client."
+      - name: review_creation_date
+        description: "Date et heure de création de l’enquête de satisfaction."
+      - name: review_answer_timestamp
+        description: "Date et heure de la réponse du client."
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+      - name: order_status
+        description: "Statut de la commande."
+      - name: order_purchase_timestamp
+        description: "Date et heure de l’achat."
+      - name: customer_unique_id
+        description: "Identifiant du client commun à ses différentes commandes."
+      - name: customer_city
+        description: "Ville du client."
+      - name: customer_state
+        description: "État brésilien du client."
+
+  - name: dim_client
+    description: "Dimension des clients associés aux commandes, avec leur identifiant commun et leur localisation."
+    columns:
+      - name: customer_key
+        description: "Clé du client associé à la commande."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "Identifiant du client commun à ses différentes commandes."
+      - name: customer_city
+        description: "Ville du client."
+      - name: customer_state
+        description: "État brésilien du client."
+
+  - name: dim_produit
+    description: "Dimension des produits avec leur catégorie, leur poids et leurs dimensions."
+    columns:
+      - name: product_key
+        description: "Clé du produit."
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category_name
+        description: "Nom de la catégorie du produit en portugais."
+      - name: product_category_name_english
+        description: "Nom de la catégorie en anglais, ou Unknown si la traduction manque."
+      - name: product_weight_g
+        description: "Poids du produit en grammes."
+      - name: product_length_cm
+        description: "Longueur du produit en centimètres."
+      - name: product_height_cm
+        description: "Hauteur du produit en centimètres."
+      - name: product_width_cm
+        description: "Largeur du produit en centimètres."
+
+  - name: dim_vendeur
+    description: "Dimension des vendeurs avec leur localisation."
+    columns:
+      - name: seller_key
+        description: "Clé du vendeur."
+        data_tests:
+          - unique
+          - not_null
+      - name: seller_city
+        description: "Ville du vendeur."
+      - name: seller_state
+        description: "État brésilien du vendeur."
+
+  - name: dim_order
+    description: "Dimension des commandes avec le client, le statut et les dates de suivi."
+    columns:
+      - name: order_key
+        description: "Clé de la commande."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Identifiant client associé à la commande."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: customer_key
+      - name: order_status
+        description: "Statut de la commande."
+      - name: order_purchase_timestamp
+        description: "Date et heure de l’achat."
+      - name: order_approved_at
+        description: "Date et heure de validation de la commande."
+      - name: order_delivered_carrier_date
+        description: "Date et heure de remise au transporteur."
+      - name: order_delivered_customer_date
+        description: "Date et heure de livraison au client."
+      - name: order_estimated_delivery_date
+        description: "Date et heure de livraison estimées."
+
+  - name: dim_date
+    description: "Calendrier quotidien allant du premier achat à la dernière date estimée de livraison."
+    columns:
+      - name: date_key
+        description: "Clé de date au format AAAAMMJJ."
+        data_tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Date du calendrier."
+      - name: day
+        description: "Jour du mois."
+      - name: month
+        description: "Numéro du mois."
+      - name: quarter
+        description: "Numéro du trimestre."
+      - name: year
+        description: "Année civile."
+      - name: day_name
+        description: "Nom du jour de la semaine."
+      - name: month_name
+        description: "Nom du mois."
+
+  - name: fact_vente
+    description: "Une ligne par article commandé, hors commandes annulées ou indisponibles."
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande."
         data_tests:
           - not_null
       - name: order_item_id
+        description: "Numéro de l’article dans la commande."
         data_tests:
           - not_null
       - name: order_key
+        description: "Clé de la commande."
         data_tests:
           - not_null
           - relationships:
@@ -53,6 +320,7 @@ models:
                 to: ref('dim_order')
                 field: order_key
       - name: date_key
+        description: "Clé de la date d’achat."
         data_tests:
           - not_null
           - relationships:
@@ -60,31 +328,45 @@ models:
                 to: ref('dim_date')
                 field: date_key
       - name: customer_key
+        description: "Clé du client associé à la commande."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_client')
                 field: customer_key
       - name: product_key
+        description: "Clé du produit."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_produit')
                 field: product_key
       - name: seller_key
+        description: "Clé du vendeur."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_vendeur')
                 field: seller_key
+      - name: price
+        description: "Prix de l’article hors frais de transport."
+      - name: freight_value
+        description: "Frais de transport associés à l’article."
+      - name: quantity
+        description: "Quantité fixée à 1 pour chaque article commandé."
+      - name: order_status
+        description: "Statut de la commande."
 
   - name: fact_livraison
+    description: "Une ligne par commande avec les dates de suivi et les indicateurs de livraison."
     columns:
       - name: order_id
+        description: "Identifiant de la commande."
         data_tests:
           - unique
           - not_null
       - name: order_key
+        description: "Clé de la commande."
         data_tests:
           - not_null
           - relationships:
@@ -92,48 +374,69 @@ models:
                 to: ref('dim_order')
                 field: order_key
       - name: customer_key
+        description: "Clé du client associé à la commande."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_client')
                 field: customer_key
       - name: purchase_date_key
+        description: "Clé de la date d’achat."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: approval_date_key
+        description: "Clé de la date de validation de la commande."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: carrier_date_key
+        description: "Clé de la date de remise au transporteur."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: delivered_date_key
+        description: "Clé de la date de livraison au client."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: estimated_date_key
+        description: "Clé de la date de livraison estimée."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+      - name: delivery_days
+        description: "Durée entre l’achat et la livraison réelle, en jours."
+      - name: delay_days
+        description: "Écart en jours entre la livraison réelle et la livraison estimée. Un écart positif indique un retard."
+      - name: is_on_time
+        description: "Indicateur valant 1 à temps, 0 en retard ou NULL si une date de livraison manque."
+      - name: order_count
+        description: "Compteur fixé à 1 par commande."
+      - name: order_status
+        description: "Statut de la commande."
 
   - name: fact_avis
+    description: "Avis clients notés, conservés au niveau de chaque ligne source."
     columns:
       - name: review_id
+        description: "Identifiant de l’avis dans la source Olist."
         data_tests:
           - not_null
+      - name: order_id
+        description: "Identifiant de la commande."
       - name: order_key
+        description: "Clé de la commande."
         data_tests:
           - not_null
           - relationships:
@@ -141,14 +444,20 @@ models:
                 to: ref('dim_order')
                 field: order_key
       - name: customer_key
+        description: "Clé du client associé à la commande."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_client')
                 field: customer_key
       - name: review_date_key
+        description: "Clé de la date de création de l’enquête de satisfaction."
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+      - name: review_score
+        description: "Note donnée par le client."
+      - name: review_count
+        description: "Compteur fixé à 1 par avis retenu."
